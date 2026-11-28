@@ -50,9 +50,30 @@ RUN set -eu; \
     npm install -g --before="$cutoff" @openai/codex@latest @anthropic-ai/claude-code@latest; \
     npm cache clean --force; \
     mkdir -p /usr/local/share/devcontainer-images; \
-    printf '%s\n' "$cutoff" > /usr/local/share/devcontainer-images/npm-before.txt; \
-    { codex --version; claude --version; node --version; } \
-       > /usr/local/share/devcontainer-images/versions.txt
+    printf '%s\n' "$cutoff" > /usr/local/share/devcontainer-images/npm-before.txt
+
+RUN set -eu; \
+    arch=$(dpkg --print-architecture); \
+    case "$arch" in \
+        amd64) asset=agy_cli_linux_x64.tar.gz ;; \
+        arm64) asset=agy_cli_linux_arm64.tar.gz ;; \
+        *) echo "Unsupported Antigravity architecture: $arch" >&2; exit 1 ;; \
+    esac; \
+    cutoff=$(cat /usr/local/share/devcontainer-images/npm-before.txt); \
+    releases=$(curl -fsSL --retry 3 https://api.github.com/repos/google-antigravity/antigravity-cli/releases); \
+    release=$(printf '%s' "$releases" | jq -ec --arg cutoff "$cutoff" ' \
+        map(select(.draft == false and .prerelease == false and .published_at <= $cutoff)) \
+        | max_by(.published_at) // error("No Antigravity release meets the age policy")'); \
+    asset_info=$(printf '%s' "$release" | jq -ec --arg name "$asset" '.assets[] | select(.name == $name)'); \
+    digest=$(printf '%s' "$asset_info" | jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$")) | ltrimstr("sha256:")'); \
+    url=$(printf '%s' "$asset_info" | jq -er '.browser_download_url | select(startswith("https://github.com/google-antigravity/antigravity-cli/releases/download/"))'); \
+    staging=$(mktemp -d); \
+    archive="$staging/agy.tar.gz"; \
+    curl -fsSL --retry 3 "$url" -o "$archive"; \
+    printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -; \
+    tar -xzf "$archive" -C "$staging" antigravity; \
+    install -m 0755 "$staging/antigravity" /usr/local/bin/agy; \
+    rm -rf "$staging"
 
 # Keep the complete native package (including helpers) owned by the image.
 RUN set -eu; \
@@ -65,12 +86,15 @@ RUN set -eu; \
     ln -s "$package" /usr/local/share/devcontainer-images/codex-package
 COPY --chmod=0755 scripts/codex-daemon-prepare.sh /usr/local/bin/devcontainer-codex-prepare
 
+RUN { codex --version && claude --version && agy --version && node --version; } \
+    > /usr/local/share/devcontainer-images/versions.txt
 ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
     MISE_MINIMUM_RELEASE_AGE=2d \
     CODEX_HOME=/home/developer/.codex \
     CLAUDE_CONFIG_DIR=/home/developer/.claude \
-    DISABLE_UPDATES=1 DISABLE_AUTOUPDATER=1
+    DISABLE_UPDATES=1 DISABLE_AUTOUPDATER=1 AGY_CLI_DISABLE_AUTO_UPDATE=true
 USER ${USERNAME}
-RUN mkdir -p /home/developer/.codex /home/developer/.claude
+RUN mkdir -p /home/developer/.codex /home/developer/.claude \
+    && install -d -m 0700 /home/developer/.gemini
 WORKDIR /workspace
 CMD ["bash"]
