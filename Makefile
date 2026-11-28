@@ -18,7 +18,7 @@ export LOCK_IMAGE_REF
 .DEFAULT_GOAL := help
 .PHONY: build-go lock-go check-go-lock verify-go check-go-project check-buf-project
 .PHONY: build-rust lock-rust check-rust-lock verify-rust verify-rust-lock check-rust-project
-.PHONY: help check-common-lock lock-common build rebuild pull run shell codex claude codex-remote codex-remote-start codex-remote-stop codex-remote-pair codex-remote-shell codex-remote-status test verify smoke smoke-daemon smoke-remote
+.PHONY: help check-common-lock lock-common build rebuild pull run shell codex claude agy codex-remote codex-remote-start codex-remote-stop codex-remote-pair codex-remote-shell codex-remote-status test verify smoke smoke-daemon smoke-remote
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -101,7 +101,7 @@ pull: ## Fetch an optional externally distributed image
 
 run: shell ## Alias for shell
 
-shell codex claude: ## Start a shell or agent for PROJECT
+shell codex claude agy: ## Start a shell or agent for PROJECT
 	@bash scripts/launch.sh $@
 
 codex-remote: codex-remote-start ## Alias for codex-remote-start
@@ -128,7 +128,7 @@ test: ## Test launcher validation
 
 
 verify: ## Check the image without credentials
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'test "$$(id -u)" != 0; if sudo -n true 2>/dev/null; then exit 1; fi; codex --version; claude --version; diff /usr/local/share/devcontainer-images/versions.txt <(codex --version; claude --version; node --version)'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'test "$$(id -u)" != 0; if sudo -n true 2>/dev/null; then exit 1; fi; codex --version; claude --version; agy --mode=default --version; test ! -w "$$(command -v agy)"; diff /usr/local/share/devcontainer-images/versions.txt <(codex --version; claude --version; agy --version; node --version)'
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'yq --version; shellcheck --version; test "$$(printf "value: true\n" | yq -o=json "." | jq -r .value)" = true; printf "#!/bin/sh\nexit 0\n" | shellcheck -s sh -'
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'mise --version | grep -q "^2026.10.10"; test ! -w /opt/dev-tools/mise; test "$$(yq -p toml -r ".tools.\"aqua:mikefarah/yq\"" /usr/local/share/devcontainer-images/common-tools/config.toml)" = 4.54.1'
 	$(DOCKER) run --rm -i --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" node - --image-policy < tests/test_npm_release_age.cjs

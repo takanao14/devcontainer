@@ -1,6 +1,6 @@
 # Devcontainer images
 
-Ubuntu 26.04 development image with Codex CLI, Claude Code, a non-root
+Ubuntu 26.04 development image with Codex CLI, Claude Code, Antigravity CLI, a non-root
 `developer` user, UTF-8 locale, Git, SSH client, GCC/G++, Make, and basic
 command-line tools, including ripgrep, jq, Mike Farah yq v4.54.1, and ShellCheck.
 sudo requires password authentication; the user has no
@@ -113,11 +113,12 @@ part of this image.
 
 The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.1
 from `tools/common`'s committed lock. APT still supplies OS packages and npm
-installs agent CLIs under the local image-update policy. `make check-common-lock`
+installs Codex and Claude under the local image-update policy. `make check-common-lock`
 checks the application lock; `make lock-common` refreshes its platform metadata.
-New application releases have a two-day cooldown. Agent CLI installation uses
-npm's `--before` cutoff for direct and transitive registry dependencies; the
-cutoff is recorded in `npm-before.txt` alongside the resolved versions.
+New application releases have a two-day cooldown. npm's `--before` cutoff applies
+to direct and transitive registry dependencies. Antigravity uses the same cutoff
+to select an official stable release and checks the Linux archive against its
+published SHA-256. The cutoff is recorded in `npm-before.txt`.
 mise uses `minimum_release_age = "2d"` when selecting new versions or Python
 dependencies. Existing reviewed pins and lock graphs remain reproducible;
 changing an exact pin requires checking its release date. APT updates follow
@@ -131,6 +132,7 @@ Edits and deletions affect host files. Optional `MOUNTS` YAML has `readOnly` and
 ```sh
 make codex PROJECT=/absolute/path/to/project NETWORK=bridge
 make claude PROJECT=/absolute/path/to/project NETWORK=bridge
+make agy PROJECT=/absolute/path/to/project NETWORK=bridge
 make shell PROJECT=/absolute/path/to/project MOUNTS=mounts.local.yaml
 ```
 
@@ -142,7 +144,7 @@ Neither the host home nor the
 Docker socket is mounted. Processes can access all mounted source and agent
 credentials allowed by their container permissions. Codex uses the container
 boundary with `on-request` approvals (the model decides when to request
-confirmation); Claude uses its default permission mode.
+confirmation). Claude and Antigravity start in their default approval modes.
 CLI approval prompts do not make writable source read-only.
 
 Remote connections to containerized Claude Code and Codex have been user-verified.
@@ -168,18 +170,24 @@ tag also requires stopping and starting to use the new image.
 The wrapper is passed to the existing image at launch; no image rebuild is needed.
 See [remote access and validation](docs/remote-access.md) for startup procedures.
 
-Codex and Claude have separate named volumes per canonical project path for
+Codex, Claude, and Antigravity have separate named volumes per canonical project path for
 configuration, authentication, and history. First sign-in happens inside the
 container (`codex login --device-auth` can be run from `make shell` for Codex).
 Reusing the Codex state volume after container recreation preserves access from
 an already paired phone; this has been user-verified with the phone registration
 retained.
+Antigravity stores its state under `~/.gemini` in the `-agy` volume. For API-key
+authentication, open `make shell` with the same `PROJECT` and
+`NETWORK=bridge`. Set `modelProvider` to `gemini` in
+`~/.gemini/antigravity-cli/settings.json`, export `GEMINI_API_KEY` in that shell,
+and start `agy --mode=default`. See [Google's CLI authentication instructions](https://antigravity.google/docs/install?tab=cli).
 The launcher does not copy host credentials. It prints the volume names in a
 dry run. To clear saved state, stop sessions and remove the corresponding
 volume with `docker volume rm <volume-name>`; this also deletes configuration
 and history. Back up state volumes before CLI updates if rollback is needed.
 
-CLIs are installed at build time; in-container Claude updates are disabled.
+CLIs are installed at build time. In-container Claude and Antigravity automatic
+updates are disabled.
 Remote startup selects the image-owned Codex daemon package and disables its
 updater while retaining authentication, pairing, history, and other settings.
 Stop the remote environment before switching images, then start it again.
@@ -232,7 +240,7 @@ Keep the previous image reference before switching. Stop remote sessions with
 `make codex-remote-stop PROJECT=/absolute/path/to/project`, and close other
 sessions using the same state volumes. Inspect `DRY_RUN=1` output for their
 names. For each stopped state volume, create a protected backup directory and
-archive it using the old image (repeat for Codex and Claude):
+archive it using the old image:
 
 ```sh
 umask 077

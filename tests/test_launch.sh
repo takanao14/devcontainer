@@ -47,6 +47,11 @@ printf '%s' "$args" | jq -e --arg source "source=$PROJECT" '
 first=$(printf '%s' "$args" | jq -c '[.[] | select(startswith("type=volume"))]')
 second=$(bash "$repo/scripts/launch.sh" shell | jq -c '[.[] | select(startswith("type=volume"))]')
 [[ $first == "$second" ]]
+NETWORK=bridge bash "$repo/scripts/launch.sh" agy -- --version | jq -e '
+  .[index("--network") + 1] == "bridge" and
+  any(.[]; test("^type=volume,source=devcontainer-[0-9a-f]{24}-agy,target=/home/developer/\\.gemini$")) and
+  .[-3:] == ["agy", "--mode=default", "--version"]
+' >/dev/null
 third=$(PROJECT="$fixture/parent/main project" MOUNTS="" bash "$repo/scripts/launch.sh" shell | jq -c '[.[] | select(startswith("type=volume"))]')
 [[ $first != "$third" ]]
 mkdir -p "$fixture/comma,quote\"/project"

@@ -14,7 +14,7 @@ command -v jq >/dev/null || fail 'jq is required'
 action=${1:-shell}
 if (( $# )); then shift; fi
 case "$action" in
-    shell|codex|claude|codex-remote|codex-remote-start|codex-remote-stop|codex-remote-pair|codex-remote-shell|codex-remote-status) ;;
+    shell|codex|claude|agy|codex-remote|codex-remote-start|codex-remote-stop|codex-remote-pair|codex-remote-shell|codex-remote-status) ;;
     *) fail "Unknown action: $action" ;;
 esac
 if [[ ${1:-} == -- ]]; then shift; fi
@@ -99,10 +99,12 @@ done
 for cli in codex claude; do
     cmd+=(--mount "type=volume,source=devcontainer-$identifier-$cli,target=/home/developer/.$cli")
 done
+cmd+=(--mount "type=volume,source=devcontainer-$identifier-agy,target=/home/developer/.gemini")
 cmd+=(--workdir "/workspace/${project##*/}" "${IMAGE_REF:-devcontainer-images:ubuntu-26.04}")
 case "$action" in
     codex) cmd+=(codex --sandbox danger-full-access --ask-for-approval on-request) ;;
     claude) cmd+=(claude --permission-mode default) ;;
+    agy) cmd+=(agy --mode=default) ;;
     shell) cmd+=(bash) ;;
     codex-remote|codex-remote-start)
         cmd+=(bash -c "$(cat "$repo/scripts/codex-remote.sh")")
