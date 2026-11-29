@@ -12,10 +12,12 @@ Codex CLI、Claude Code、ビルド、
 プロジェクトごとのコンテナ内 CLI は、スマホから指示・承認・結果確認を行うリモート利用に
 対応する。リモート用コンテナの稼働は、操作端末や IDE の接続状態から独立する。
 Codex は標準の管理 daemon を使用し、ペアリングと環境の起動・停止は別操作とする。
-tmux は前面実行する CLI を維持するための任意の手段とする。
+tmux と Herdr は前面実行する CLI を維持するための任意の手段とする。
+Herdr との連携方針は[Herdr 連携計画](herdr-integration-plan.md)に記載する。
 独自の daemon 管理は通常利用の前提に含めない。
 Codex の標準の管理 daemon の起動・停止は、リモート利用のライフサイクルに含める。
 接続方式と検証状況は[リモート利用調査](remote-access.md)に記載する。
+常時稼働ホストでの運用は[toolbox1 運用計画](toolbox1-operation-plan.md)に記載する。
 
 ## 1. 共通イメージ
 
