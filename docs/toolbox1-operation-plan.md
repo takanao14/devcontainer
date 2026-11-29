@@ -11,6 +11,29 @@ toolbox1 のログインアカウントが持つ秘密情報と sudo 権限か�
 toolbox1 の VM 構成と code-server の既存方針は homelab の ADR-0031 に記載されている。
 本計画のうち homelab の構成変更に属する要件は、homelab 側で ADR として扱う。
 
+## macOS 環境との差異
+
+イメージ、Make 操作、`PROJECT`・`MOUNTS`・`NETWORK` の指定、承認設定、
+プロジェクト別・CLI 別の状態ボリューム、CLI の更新方針は両環境で共通とする。
+
+| 項目 | macOS | toolbox1 |
+| --- | --- | --- |
+| ホスト | Mac（ARM64）、OrbStack の Docker | pve 上の Ubuntu 26.04 VM（x86_64） |
+| 稼働 | ホストのスリープ中は停止 | 常時稼働。VM 再起動後は明示的に起動 |
+| 実行ユーザー | Mac のログインユーザー | 専用アカウント `agent` |
+| ランタイム | Docker | rootless Podman と keep-id |
+| ソースの所有者 | OrbStack が Mac のユーザーに対応付ける | keep-id で `agent` に対応付ける |
+| LAN への通信 | `bridge` で到達可能 | ホストの nftables でプライベートアドレス宛てを拒否 |
+| 端末の保持 | ホストの tmux または Herdr | `agent` の Herdr |
+| iPhone からの経路 | Remote Control・Codex remote-control | 同左と、vpngw 経由の SSH・Herdr |
+| 編集 | ホストの IDE | `agent` 用の code-server |
+| push | ホストのユーザーの認証 | `agent` のホスト側のリポジトリ限定鍵 |
+| サインイン | ホストのブラウザで完了 | 他端末のブラウザ。Codex はデバイスコード認証 |
+| イメージのビルド | ARM64 のネイティブビルド | x86_64 のネイティブビルド |
+| 状態ボリュームの保存先 | OrbStack の VM | `agent` の Podman ストレージ |
+
+Remote Control のセッション名の設定と、利用上限のアカウント全体での共有は両環境に共通する。
+
 ## 実行アカウント
 
 - エージェント専用のローカルアカウント `agent` を使用する。固定の UID/GID、
