@@ -128,6 +128,9 @@ The launcher mounts only `PROJECT` read-write at `/workspace/<project-name>`.
 Edits and deletions affect host files. Optional `MOUNTS` YAML has `readOnly` and
 `readWrite` lists of absolute directory paths; see `mounts.example.yaml`.
 `mounts.local.yaml` is ignored by Git. Inspect commands with `DRY_RUN=1`.
+Inside a Herdr pane (`HERDR_ENV=1`), `codex` and `claude` set `HERDR_AGENT` on
+the host container client so Herdr recognizes the agent. Herdr variables and
+its socket are not passed into the container.
 
 ```sh
 make codex PROJECT=/absolute/path/to/project NETWORK=bridge
