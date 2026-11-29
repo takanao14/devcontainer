@@ -9,7 +9,7 @@ Ubuntu、Bash、Git（サブモジュールを含む）、CA 証明書、curl、
 GCC/G++、Make（`build-essential`）、OpenSSH クライアント、jq、Mike Farah yq v4、ShellCheck、ripgrep、rsync、
 tar、zip/unzip、sudo、基本的なプロセス・ネットワークユーティリティ。
 これらは Dockerfile で提供している。エージェント実行用に Codex CLI、Claude Code、
-Node.js と npm も共通イメージに含む。
+Antigravity CLI、Node.js と npm も共通イメージに含む。
 yq は 4.54.1 に固定し、AMD64 / ARM64 の配布バイナリーを公開 SHA-256 で検証する。
 固定した mise 2026.10.10 と `tools/common` の設定・ロックで導入する。
 派生イメージは共通イメージの mise を使用する。
