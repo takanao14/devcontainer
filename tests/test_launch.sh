@@ -74,4 +74,20 @@ printf '%s' "$args" | jq -e '
 remote_volumes=$(printf '%s' "$args" | jq -c '[.[] | select(startswith("type=volume"))]')
 shell_volumes=$(bash "$repo/scripts/launch.sh" shell | jq -c '[.[] | select(startswith("type=volume"))]')
 [[ $remote_volumes == "$shell_volumes" ]]
-printf 'Launcher schema, duplicate/overlap/collision checks, quoting, and stable volumes passed\n'
+cat > "$fixture/docker-env" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' "${HERDR_AGENT-unset}"
+for arg; do [[ $arg != *HERDR* ]] || { printf 'leaked\n'; exit 1; }; done
+MOCK
+chmod +x "$fixture/docker-env"
+herdr_agent() {
+    env -u HERDR_AGENT -u HERDR_ENV "${@:2}" DOCKER="$fixture/docker-env" MOUNTS="" \
+        bash "$repo/scripts/launch.sh" "$1"
+}
+[[ $(herdr_agent claude HERDR_ENV=1) == claude ]]
+[[ $(herdr_agent codex HERDR_ENV=1) == codex ]]
+[[ $(herdr_agent agy HERDR_ENV=1) == agy ]]
+[[ $(herdr_agent shell HERDR_ENV=1) == unset ]]
+[[ $(herdr_agent claude) == unset ]]
+[[ $(herdr_agent codex HERDR_ENV=0) == unset ]]
+printf 'Launcher schema, duplicate/overlap/collision checks, quoting, stable volumes, and Herdr hints passed\n'
