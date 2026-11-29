@@ -117,7 +117,7 @@ if [[ $action == codex-remote || $action == codex-remote-start ]]; then
 fi
 # Herdr identifies agents by the host foreground process, which is the container
 # client here. The hint stays on the host; Docker does not pass it to the container.
-if [[ ${HERDR_ENV:-} == 1 && ( $action == claude || $action == codex ) ]]; then
+if [[ ${HERDR_ENV:-} == 1 && ( $action == claude || $action == codex || $action == agy ) ]]; then
     export HERDR_AGENT=$action
 fi
 if [[ ${DRY_RUN:-0} == 1 ]]; then

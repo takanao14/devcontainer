@@ -19,8 +19,9 @@ toolbox1 では Herdr をエージェント専用アカウントで動作させ�
   `idle`・`working`・`blocked` を判定する。ランチャーは `docker` を前面で実行するため、
   識別にはホスト側プロセスへの `HERDR_AGENT` の指定を必要とする。
   コンテナ内での指定は識別に使用されない。
-- ランチャーは `HERDR_ENV=1` の場合に限り、`claude` 操作では `HERDR_AGENT=claude`、
-  `codex` 操作では `HERDR_AGENT=codex` を `docker` の実行環境に設定する。
+- ランチャーは `HERDR_ENV=1` の場合に限り、`claude`・`codex`・`agy` 操作では
+  操作名と同じ値の `HERDR_AGENT` を `docker` の実行環境に設定する。
+  値は Herdr の検出マニフェスト名と一致する。
   `shell` 操作と Herdr 外での起動には設定しない。
 - `blocked` の判定は画面表示に基づく推定であり、承認の判断材料としない。
   承認は従来どおり CLI の承認チェックが担う。
@@ -55,7 +56,7 @@ toolbox1 では Herdr をエージェント専用アカウントで動作させ�
 
 ## 検証
 
-- Herdr のペインで `make claude`・`make codex` を起動し、`herdr agent list` で
+- Herdr のペインで `make claude`・`make codex`・`make agy` を起動し、`herdr agent list` で
   エージェントとして識別されることを確認する。
 - 承認待ちが `blocked` と判定されることを `herdr agent explain` で確認する。
 - コンテナ内で `HERDR_*` 環境変数と Herdr ソケットが存在しないことを確認する。

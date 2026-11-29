@@ -86,6 +86,7 @@ herdr_agent() {
 }
 [[ $(herdr_agent claude HERDR_ENV=1) == claude ]]
 [[ $(herdr_agent codex HERDR_ENV=1) == codex ]]
+[[ $(herdr_agent agy HERDR_ENV=1) == agy ]]
 [[ $(herdr_agent shell HERDR_ENV=1) == unset ]]
 [[ $(herdr_agent claude) == unset ]]
 [[ $(herdr_agent codex HERDR_ENV=0) == unset ]]
