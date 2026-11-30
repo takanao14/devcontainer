@@ -44,6 +44,18 @@ Remote Control のセッション名の設定と、利用上限のアカウン�
 - iPhone の SSH 公開鍵は `agent` だけに登録し、ログインアカウントには登録しない。
   リモートからの到達経路は vpngw に限定する。
 
+## agent の操作環境
+
+- `agent` のホスト環境は、コンテナの起動・管理と push のための最小限の運用環境とする。
+  作業用のツールチェーンと CLI はコンテナに置く。
+- 内容は homelab の構成管理で宣言する。対象は Podman、Herdr とその設定、
+  最小限のシェル設定、push 用の Git 設定と限定鍵の配置、`agent` 用の code-server とする。
+- dotfiles と個人設定は `agent` に展開しない。`agent` のホームはコンテナから抜け出した
+  プロセスが読み書きできる範囲であり、利用者の範囲とは区別する。
+- 本リポジトリは `agent` のホームに手作業で clone・更新する。イメージの切り替えは
+  既存の方針どおり、ビルド・検証後の明示的な操作とする。
+- ログインアカウントの環境は利用者の範囲であり、本計画の対象としない。
+
 ## コンテナランタイム
 
 - rootless Podman を使用する。Docker と docker グループは使用しない。
@@ -71,8 +83,14 @@ Remote Control のセッション名の設定と、利用上限のアカウン�
   コンテナからの外向き HTTPS で接続し、待ち受けポートを公開しない。
 - 起動・停止・状態確認・サインインは、iPhone の SSH クライアントから `agent@toolbox1` に
   接続した Herdr で行う。Herdr の連携方針は[Herdr 連携計画](herdr-integration-plan.md)に従う。
-- Herdr は `agent` のホストで動作し、homelab の構成管理で固定したバージョンを導入する。
-  `herdr update` と `herdr --remote` による自動導入は使用しない。
+- Herdr は `agent` のホストで動作する。homelab の構成管理で、リリースタグと sha256 を
+  固定した Linux x86_64 バイナリーを root 所有の `/usr/local/bin/herdr` に導入する。
+  版の更新は公開後2日の待機を経た Renovate の PR とし、レビュー時に GitHub の
+  attestation で発行元を確認する。
+- `agent` の Herdr 設定は `[update] version_check = false` とする。`herdr update`、
+  `herdr --remote` による自動導入、Herdr のエージェント連携の導入は使用しない。
+- 検出マニフェストの更新確認（`manifest_check`）は有効とする。マニフェストは実行コードではなく
+  画面判定のデータであり、CLI の画面変更への追従を優先する。
 - Claude の前面実行は Herdr のペインで維持する。Codex は `codex-remote-*` 操作による
   端末から独立した環境を使用する。
 - Remote Control のセッション名はプロジェクトを識別できる値とし、ランチャーが
@@ -124,7 +142,7 @@ Remote Control のセッション名の設定と、利用上限のアカウン�
 | 対象 | 責務 |
 | --- | --- |
 | 本リポジトリ | Podman 対応（`DOCKER=podman`、keep-id、イメージ名の `localhost/` 接頭辞、`--format` の差異、`--init`）、セッション名、ログイン期限の表示、コンテナのメモリ上限、本計画と README |
-| homelab | `agent` アカウント（podman ロールの rootless 準備を使用）、nftables、SSH 鍵の配置、Herdr の固定導入、`agent` 用 code-server と Caddy の経路、ADR |
+| homelab | `agent` アカウント（podman ロールの rootless 準備を使用）、nftables、SSH 鍵の配置、Herdr の固定導入と `agent` 用設定、`agent` の最小限のシェル・Git 設定、`agent` 用 code-server と Caddy の経路、ADR |
 
 ## 検証
 
@@ -139,6 +157,8 @@ Remote Control のセッション名の設定と、利用上限のアカウン�
 - 状態ボリュームごとのサインイン、ログイン期限の表示、再ログインを確認する。
 - iPhone から Remote Control と Codex の接続・承認・拒否を確認し、
   セッション名でプロジェクトを識別できることを確認する。
+- `agent` に dotfiles 由来の設定がないことと、対話・非対話の SSH の両方で `herdr` が
+  `/usr/local/bin/herdr` を指し、`agent` から書き換え・`herdr update` ができないことを確認する。
 - iPhone の SSH クライアントから Herdr に接続し、起動・停止・状態確認ができることを確認する。
 - 2プロジェクトの同時稼働で、メモリ上限と状態の分離を確認する。
 - VM 再起動後に自動起動しないことと、明示的な起動で接続登録が再利用されることを確認する。
