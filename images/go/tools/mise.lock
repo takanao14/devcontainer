@@ -3,20 +3,20 @@
 lockfile_version = 3
 
 [[tools."aqua:bufbuild/buf"]]
-version = "1.73.0"
+version = "1.76.0"
 backend = "aqua:bufbuild/buf"
-specifiers = ["1.73.0"]
+specifiers = ["1.76.0"]
 
 [tools."aqua:bufbuild/buf"."platforms.linux-arm64"]
-checksum = "sha256:e928fa64061ddb5144d93df30fe48f3451231b0e77ea5ade684cb7b53037cc66"
-url = "https://github.com/bufbuild/buf/releases/download/v1.73.0/buf-Linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/557280183"
+checksum = "sha256:bf15ce48679360f6294238e62d2414ae6144d95f73ccc76e2b48c2edc3c10595"
+url = "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/828462631"
 provenance = "minisign"
 
 [tools."aqua:bufbuild/buf"."platforms.linux-x64"]
-checksum = "sha256:f8092c1be08d5606a8d22b4ae0e4079dd690154cebb4894dc5e24a5046093aff"
-url = "https://github.com/bufbuild/buf/releases/download/v1.73.0/buf-Linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/557280270"
+checksum = "sha256:438d5cb18211b3109897eeb2b5665c4e34a649613cbec305f3088417a4e07f1d"
+url = "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/828462891"
 provenance = "minisign"
 
 [[tools.go]]
