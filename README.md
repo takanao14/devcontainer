@@ -2,7 +2,7 @@
 
 Ubuntu 26.04 development image with Codex CLI, Claude Code, Antigravity CLI, a non-root
 `developer` user, UTF-8 locale, Git, SSH client, GCC/G++, Make, and basic
-command-line tools, including ripgrep, jq, Mike Farah yq v4.54.1, and ShellCheck.
+command-line tools, including ripgrep, jq, Mike Farah yq v4.54.3, and ShellCheck.
 sudo requires password authentication; the user has no
 password configured in the image. The launcher also prevents privilege
 escalation with `no-new-privileges`.
@@ -31,7 +31,7 @@ An IDE connection to the container is optional. This repository's
 container; it does not attach to the Make-managed remote environment or mount
 the launcher's agent state volumes.
 
-The Go/API image adds Go 1.27.2 and Buf 1.73.0 with verified release checksums.
+The Go/API image adds Go 1.27.4 and Buf 1.76.0 with verified release checksums.
 Pinned mise 2026.10.10 installs them from committed Linux AMD64 / ARM64 locks.
 Runtime commands use image-owned paths rather than project-selected mise shims.
 Toolchain downloads at runtime are disabled (`GOTOOLCHAIN=local`).
@@ -43,7 +43,7 @@ make verify-go
 make check-go-lock
 make check-go-project PROJECT=/absolute/path/to/go-project
 make check-buf-project PROJECT=/absolute/path/to/led-image-api
-make codex IMAGE_REF=devcontainer-images:go-1.27.2 PROJECT=/absolute/path/to/go-project NETWORK=bridge
+make codex IMAGE_REF=devcontainer-images:go-1.27.4 PROJECT=/absolute/path/to/go-project NETWORK=bridge
 ```
 
 `check-go-project` downloads dependencies over bridge networking, then runs
@@ -111,7 +111,7 @@ QEMU, Ansible collections, Kubernetes tools, and other infrastructure tools
 remain future additions. Host credentials and Docker/device access are not
 part of this image.
 
-The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.1
+The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.3
 from `tools/common`'s committed lock. APT still supplies OS packages and npm
 installs Codex and Claude under the local image-update policy. `make check-common-lock`
 checks the application lock; `make lock-common` refreshes its platform metadata.
