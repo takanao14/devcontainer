@@ -53,8 +53,8 @@ build-go: check-base check-go-lock ## Build the Go development image on the comm
 verify-go: ## Check the Go toolchain and inherited agent environment
 	$(MAKE) verify IMAGE_REF="$(GO_IMAGE_REF)"
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'test "$$(id -u)" != 0; test "$$(go env GOTOOLCHAIN)" = local; diff /usr/local/share/devcontainer-images/go-version.txt <(go version); test -x "$$(go env GOROOT)/bin/go"; gcc --version >/dev/null'
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'diff /usr/local/share/devcontainer-images/buf-version.txt <(buf --version); test "$$(buf --version)" = 1.73.0'
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'test ! -w /opt/dev-tools/mise; fixture=$$(mktemp -d); trap "rm -rf \"$$fixture\"" EXIT; cd "$$fixture"; printf "[tools]\ngo = \"0.0.0\"\nbuf = \"0.0.0\"\n" > mise.toml; test "$$(go env GOVERSION)" = go1.27.4; test "$$(buf --version)" = 1.73.0'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'diff /usr/local/share/devcontainer-images/buf-version.txt <(buf --version); test "$$(buf --version)" = 1.76.0'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'test ! -w /opt/dev-tools/mise; fixture=$$(mktemp -d); trap "rm -rf \"$$fixture\"" EXIT; cd "$$fixture"; printf "[tools]\ngo = \"0.0.0\"\nbuf = \"0.0.0\"\n" > mise.toml; test "$$(go env GOVERSION)" = go1.27.4; test "$$(buf --version)" = 1.76.0'
 
 lock-go: build ## Refresh both Go/API lock platforms with the pinned mise
 	$(DOCKER) build --target mise-bootstrap --build-arg "BASE_IMAGE=$(IMAGE_REF)" -t "$(IMAGE):go-mise-bootstrap" images/go
@@ -130,7 +130,7 @@ test: ## Test launcher validation
 verify: ## Check the image without credentials
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'test "$$(id -u)" != 0; if sudo -n true 2>/dev/null; then exit 1; fi; codex --version; claude --version; agy --mode=default --version; test ! -w "$$(command -v agy)"; diff /usr/local/share/devcontainer-images/versions.txt <(codex --version; claude --version; agy --version; node --version)'
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'yq --version; shellcheck --version; test "$$(printf "value: true\n" | yq -o=json "." | jq -r .value)" = true; printf "#!/bin/sh\nexit 0\n" | shellcheck -s sh -'
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'mise --version | grep -q "^2026.10.10"; test ! -w /opt/dev-tools/mise; test "$$(yq -p toml -r ".tools.\"aqua:mikefarah/yq\"" /usr/local/share/devcontainer-images/common-tools/config.toml)" = 4.54.3'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'mise --version | grep -q "^2026.12.2"; test ! -w /opt/dev-tools/mise; test "$$(yq -p toml -r ".tools.\"aqua:mikefarah/yq\"" /usr/local/share/devcontainer-images/common-tools/config.toml)" = 4.54.3'
 	$(DOCKER) run --rm -i --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" node - --image-policy < tests/test_npm_release_age.cjs
 
 smoke: ## Check mounts and state persistence with temporary fixtures

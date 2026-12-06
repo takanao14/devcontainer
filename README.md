@@ -31,8 +31,8 @@ An IDE connection to the container is optional. This repository's
 container; it does not attach to the Make-managed remote environment or mount
 the launcher's agent state volumes.
 
-The Go/API image adds Go 1.27.4 and Buf 1.73.0 with verified release checksums.
-Pinned mise 2026.10.10 installs them from committed Linux AMD64 / ARM64 locks.
+The Go/API image adds Go 1.27.4 and Buf 1.76.0 with verified release checksums.
+Pinned mise 2026.12.2 installs them from committed Linux AMD64 / ARM64 locks.
 Runtime commands use image-owned paths rather than project-selected mise shims.
 Toolchain downloads at runtime are disabled (`GOTOOLCHAIN=local`).
 
@@ -79,7 +79,7 @@ Declarations and dependency sidecars are in `images/rust/tools`. Use `make lock-
 with a built Rust image and review the config, lock, and sidecar changes together.
 
 The initial infrastructure image provides Terraform 1.16.5, Terragrunt 1.1.6,
-Packer 1.16.1, DNSControl 5.4.0, SOPS 3.13.3, age 1.3.2, and direnv 2.38.1
+Packer 1.16.1, DNSControl 5.11.0, SOPS 3.13.3, age 1.3.2, and direnv 2.38.1
 using reviewed mise locks for Linux AMD64 and ARM64. DNS and infrastructure
 projects use the same image with separate project mounts and state volumes.
 Terraform is an image pin because homelab does not pin an exact CLI version;
@@ -111,7 +111,7 @@ QEMU, Ansible collections, Kubernetes tools, and other infrastructure tools
 remain future additions. Host credentials and Docker/device access are not
 part of this image.
 
-The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.3
+The common image supplies checksum-pinned mise 2026.12.2 and installs yq 4.54.3
 from `tools/common`'s committed lock. APT still supplies OS packages and npm
 installs Codex and Claude under the local image-update policy. `make check-common-lock`
 checks the application lock; `make lock-common` refreshes its platform metadata.
