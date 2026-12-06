@@ -71,12 +71,12 @@ jobs:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
-          if ! jq -e --arg sha "$PR_HEAD" --arg branch "$PR_BRANCH" --arg repo "$GITHUB_REPOSITORY" '
+          if ! jq -e --arg branch "$PR_BRANCH" --arg repo "$GITHUB_REPOSITORY" '
               .state == "open" and .user.login == "renovate[bot]" and
-              .head.sha == $sha and .head.ref == $branch and .head.repo.full_name == $repo and
+              .head.ref == $branch and .head.repo.full_name == $repo and
               ($branch | startswith("renovate/"))
             ' <<< "$current" >/dev/null; then
-            echo 'Renovate PR head is no longer current; skipping publication.'
+            echo 'PR is no longer an open same-repository Renovate PR; skipping publication.'
             exit 0
           fi
           git apply --index "$RUNNER_TEMP/tool-locks.patch"
@@ -89,10 +89,19 @@ jobs:
             esac
           done < <(git diff --cached --name-only -z --no-renames)
           git diff --cached --check
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          # Recreate the same commit on retry so a failed dispatch can resume after the push.
+          commit_date=$(git show -s --format=%cI HEAD)
+          GIT_AUTHOR_DATE="$commit_date" GIT_COMMITTER_DATE="$commit_date" \
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m 'Refresh mise tool locks'
           test "$(git rev-parse HEAD^)" = "$PR_HEAD"
-          gh auth setup-git
-          git push --force-with-lease="refs/heads/$PR_BRANCH:$PR_HEAD" origin "HEAD:refs/heads/$PR_BRANCH"
+          current_head=$(jq -er '.head.sha' <<< "$current")
+          if [[ "$current_head" == "$PR_HEAD" ]]; then
+            gh auth setup-git
+            git push --force-with-lease="refs/heads/$PR_BRANCH:$PR_HEAD" origin "HEAD:refs/heads/$PR_BRANCH"
+          elif [[ "$current_head" != "$(git rev-parse HEAD)" ]]; then
+            echo 'Renovate PR head is no longer current; skipping publication.'
+            exit 0
+          fi
           # A GITHUB_TOKEN push does not start the regular checks automatically.
           gh workflow run checks.yml --ref "$PR_BRANCH"

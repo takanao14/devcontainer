@@ -21,11 +21,22 @@ done
 # Drop stale ansible-lint entries in the fixture so only the declared graph is kept.
 rust_tools="$fixture/input/images/rust/tools"
 lint_with=$(yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"].with' "$rust_tools/config.toml")
-while IFS= read -r index; do
+lint_entries=$(yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"] // []' "$rust_tools/mise.lock" |
+    jq -c 'to_entries | reverse | .[]')
+while IFS= read -r entry; do
+    [[ -n "$entry" ]] || continue
+    if jq -e --argjson with "$lint_with" '(.value.options.with // "null" | fromjson) == $with' <<< "$entry" >/dev/null; then
+        if sidecar=$(jq -er '.value.uv.path | strings | select(startswith(".mise/locks/pipx-ansible-lint/") and (contains("..") | not))' <<< "$entry") &&
+            [[ -f "$rust_tools/$sidecar/pyproject.toml" ]] &&
+            yq -p toml -o json '.project.dependencies' "$rust_tools/$sidecar/pyproject.toml" |
+                jq -e --argjson lock "$entry" --argjson with "$lint_with" '
+                  sort == (["ansible-lint==" + $lock.value.version] + $with | sort)' >/dev/null; then
+            continue
+        fi
+    fi
+    index=$(jq -r '.key' <<< "$entry")
     INDEX=$index yq -p toml -o toml -i 'del(.tools["pipx:ansible-lint"][env(INDEX)])' "$rust_tools/mise.lock"
-done < <(yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"] // []' "$rust_tools/mise.lock" |
-    jq -r --argjson with "$lint_with" '
-      to_entries | map(select((.value.options.with // "null" | fromjson) != $with) | .key) | reverse | .[]')
+done <<< "$lint_entries"
 if [[ "$(yq -p toml -o json '.tools["pipx:ansible-lint"] // [] | length' "$rust_tools/mise.lock")" == 0 ]]; then
     yq -p toml -o toml -i 'del(.tools["pipx:ansible-lint"])' "$rust_tools/mise.lock"
 fi
@@ -68,7 +79,7 @@ for path in "${paths[@]}"; do
 done
 changed=0
 for path in "${paths[@]}"; do
-    if ! diff -ru "$fixture/input/$path" "$fixture/output/$path"; then changed=1; fi
+    if ! diff -ru "$path" "$fixture/output/$path"; then changed=1; fi
 done
 if [[ "$mode" == check ]]; then
     if [[ "$changed" == 1 ]]; then
