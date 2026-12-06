@@ -1,7 +1,7 @@
 FROM ubuntu:26.04 AS mise-bootstrap
 
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.10.10
+ARG MISE_VERSION=2026.12.2
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -15,8 +15,8 @@ RUN apt-get update \
 RUN set -eu; \
     arch=$(dpkg --print-architecture); \
     case "$arch" in \
-        amd64) asset=x64; checksum=7d79972e15549b286dcf9e25ef8c4fcef3d9fd7c0332d11cdfbc7d2842c418be ;; \
-        arm64) asset=arm64; checksum=3978fbccfa2284b12e46cbf6df53cae118ec1f2fa780b6a204e6c9c792b620f6 ;; \
+        amd64) asset=x64; checksum=dac16fb5eb713f043378f016d1c0b62119e19023e6a469e56504f0f10cb1bab5 ;; \
+        arm64) asset=arm64; checksum=66c361edebb8c9d348db2772b6d585fbe1d8aaf28bf35786773a5fbe012420f7 ;; \
         *) echo "Unsupported mise architecture: $arch" >&2; exit 1 ;; \
     esac; \
     curl -fsSL --retry 3 "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-$asset" -o /tmp/mise; \
