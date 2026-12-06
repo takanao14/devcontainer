@@ -20,19 +20,19 @@ url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/639313223"
 provenance = "github-attestations"
 
 [[tools."pipx:ansible-core"]]
-version = "2.21.5"
+version = "2.22.1"
 backend = "pipx:ansible-core"
-specifiers = ["2.21.5"]
-uv = { path = ".mise/locks/pipx-ansible-core/2.21.5", digest = "sha256:02e3c7526b80c3eedc42e3732bc64b66f4c1914ac5eb25a664cdfaec6d4dfec5" }
+specifiers = ["2.22.1"]
+uv = { path = ".mise/locks/pipx-ansible-core/2.22.1", digest = "sha256:6949d261ba806f17247c9a8c3e1c05b8e5df3fd7ecfb95a767e0665e13e76288" }
 
 [[tools."pipx:ansible-lint"]]
 version = "26.9.0"
 backend = "pipx:ansible-lint"
 specifiers = ["26.9.0"]
-uv = { path = ".mise/locks/pipx-ansible-lint/26.9.0~3449a159", digest = "sha256:e2d209963e1a17d6fd6a7c0f197bc11f65435ca0ff2cffb0ee7ca85cd118f55c" }
+uv = { path = ".mise/locks/pipx-ansible-lint/26.9.0~96e66d4a", digest = "sha256:d1468a199ec55dab3745592f4e20e5c07b72f0c23a0ee0175f65adb2dc3659d5" }
 
 [tools."pipx:ansible-lint".options]
-with = '["ansible-core==2.21.5"]'
+with = '["ansible-core==2.22.1"]'
 
 [[tools.rust]]
 version = "1.99.0"
