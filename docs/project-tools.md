@@ -10,7 +10,7 @@ GCC/G++、Make（`build-essential`）、OpenSSH クライアント、jq、Mike F
 tar、zip/unzip、sudo、基本的なプロセス・ネットワークユーティリティ。
 これらは Dockerfile で提供している。エージェント実行用に Codex CLI、Claude Code、
 Antigravity CLI、Node.js と npm も共通イメージに含む。
-yq は 4.54.1 に固定し、AMD64 / ARM64 の配布バイナリーを公開 SHA-256 で検証する。
+yq は 4.54.3 に固定し、AMD64 / ARM64 の配布バイナリーを公開 SHA-256 で検証する。
 固定した mise 2026.12.2 と `tools/common` の設定・ロックで導入する。
 派生イメージは共通イメージの mise を使用する。
 ShellCheck は Ubuntu のパッケージを使用する。
