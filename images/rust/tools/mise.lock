@@ -3,27 +3,27 @@
 lockfile_version = 3
 
 [[tools."aqua:astral-sh/uv"]]
-version = "0.13.1"
+version = "0.13.12"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.1"]
+specifiers = ["0.13.12"]
 
 [tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
-checksum = "sha256:9041c73c99fdc5892cf128140beb354eca9231d502068cc36e6cb53a8e59ad14"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.1/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/639312990"
+checksum = "sha256:33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508499"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-x64"]
-checksum = "sha256:eadd9d27c134ab5ac1ffd4473b97a741407f3ea238288f03121fc4deddf90220"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.1/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/639313223"
+checksum = "sha256:0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508815"
 provenance = "github-attestations"
 
 [[tools."pipx:ansible-core"]]
-version = "2.21.5"
+version = "2.22.1"
 backend = "pipx:ansible-core"
-specifiers = ["2.21.5"]
-uv = { path = ".mise/locks/pipx-ansible-core/2.21.5", digest = "sha256:02e3c7526b80c3eedc42e3732bc64b66f4c1914ac5eb25a664cdfaec6d4dfec5" }
+specifiers = ["2.22.1"]
+uv = { path = ".mise/locks/pipx-ansible-core/2.22.1", digest = "sha256:6949d261ba806f17247c9a8c3e1c05b8e5df3fd7ecfb95a767e0665e13e76288" }
 
 [[tools."pipx:ansible-lint"]]
 version = "26.11.1"
@@ -32,7 +32,7 @@ specifiers = ["26.11.1"]
 uv = { path = ".mise/locks/pipx-ansible-lint/26.11.1~3449a159", digest = "sha256:03f4c98585505e3a76088e0462c304381500111bfa60a846eb9526b80522d7c6" }
 
 [tools."pipx:ansible-lint".options]
-with = '["ansible-core==2.21.5"]'
+with = '["ansible-core==2.22.1"]'
 
 [[tools.rust]]
 version = "1.99.0"
