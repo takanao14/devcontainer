@@ -205,9 +205,9 @@ The runner needs Bash, Make, Git, jq, Mike Farah yq v4, ShellCheck, Node.js, and
 Docker and registry credentials are not required. Runtime checks run locally.
 See [CI and local verification](docs/ci.md) for coverage and migration cleanup.
 
-`renovate.json` applies the two-day cooldown to update candidates and includes
-the custom mise config paths and mise/rustup bootstrap versions. Bootstrap
-updates also require reviewing the published checksums and version checks.
+`renovate.json` applies the two-day cooldown to update candidates. Prepare
+mise and rustup bootstrap updates locally with the published checksums and
+matching version checks, at least two days after release.
 Dependency updates use the GitHub Renovate App after this repository is added
 to its installation. The previous Forgejo service is retired for this repository
 through the migration procedure.

@@ -3,7 +3,6 @@ FROM ${BASE_IMAGE} AS mise-bootstrap
 USER root
 
 FROM mise-bootstrap
-# renovate: datasource=github-releases depName=rust-lang/rustup
 ARG RUSTUP_VERSION=1.29.1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

@@ -20,15 +20,5 @@
   "mise": {
     "managerFilePatterns": ["/^(tools/common|images/(go|rust|infra)/tools)/config\\.toml$/"],
     "updatePinnedDependencies": false
-  },
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^(Dockerfile|images/rust/Dockerfile)$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\nARG \\w+=(?<currentValue>[^\\s]+)"
-      ],
-      "versioningTemplate": "semver-coerced"
-    }
-  ]
+  }
 }

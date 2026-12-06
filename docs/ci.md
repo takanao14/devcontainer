@@ -73,7 +73,7 @@ Renovate の提案は Dependency Dashboard の承認後に PR を作成し、自
 mise の固定版は手動で更新し、版の宣言・両 Linux プラットフォームのロック・依存 sidecar を同じ PR に含める。
 生成物 `images/rust/tools/.mise/locks/**` は検出対象外とする。
 
-ブートストラップの更新では配布チェックサムと検証の固定値を揃える。
+mise と rustup のブートストラップは公開から2日後に手動で更新し、配布チェックサムと検証の固定値を揃える。
 用途別宣言の更新では `make update-locks` を利用端末で実行し、ロック・依存 sidecar の
 差分をレビューする。`make check-locks` は専用コンテナで4用途の両 Linux プラットフォームの
 ロックを再生成し、差分を検査する。これらはイメージを生成するローカル専用操作で、
