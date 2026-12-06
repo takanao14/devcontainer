@@ -13,8 +13,8 @@ set -euo pipefail
       cd "$fixture"
       printf "[tools]\nrust = \"0.0.0\"\n" > mise.toml
       printf "[toolchain]\nchannel = \"0.0.0\"\n" > rust-toolchain.toml
-      test "$(rustc --version | cut -d " " -f 2)" = 1.99.0
-      test "$(cargo --version | cut -d " " -f 2)" = 1.99.0
+      test "$(rustc --version | cut -d " " -f 2)" = 1.100.1
+      test "$(cargo --version | cut -d " " -f 2)" = 1.100.1
       lint_python=$(dirname "$(readlink -f "$(command -v ansible-lint)")")/python
       "$lint_python" -c "import ansible.release; assert ansible.release.__version__ == \"2.22.1\""
     '

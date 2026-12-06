@@ -35,9 +35,9 @@ uv = { path = ".mise/locks/pipx-ansible-lint/26.11.1~3449a159", digest = "sha256
 with = '["ansible-core==2.22.1"]'
 
 [[tools.rust]]
-version = "1.99.0"
+version = "1.100.1"
 backend = "core:rust"
-specifiers = ["1.99.0"]
+specifiers = ["1.100.1"]
 
 [tools.rust.options]
 components = "clippy,rustfmt"
