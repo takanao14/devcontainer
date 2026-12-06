@@ -74,6 +74,7 @@ Renovate の提案は Dependency Dashboard の承認後に PR を作成し、自
 ロックと Python の依存 sidecar を生成する。Ansible Core の更新では ansible-lint の依存する版も揃える。
 静的検証に成功し、PR の先端が生成時と同じ場合に、生成物を PR ブランチにコミットして
 そのコミットの Repository checks を起動する。生成ジョブにリポジトリへの書き込み権限は付与しない。
+Renovate は生成コミットの作者を無視し、後続のリベースや提案の更新を続ける。
 生成物 `images/rust/tools/.mise/locks/**` は検出対象外とする。
 
 mise と rustup のブートストラップは公開から2日後に手動で更新し、配布チェックサムと検証の固定値を揃える。
