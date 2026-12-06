@@ -53,8 +53,8 @@ build-go: check-base check-go-lock ## Build the Go development image on the comm
 verify-go: ## Check the Go toolchain and inherited agent environment
 	$(MAKE) verify IMAGE_REF="$(GO_IMAGE_REF)"
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'test "$$(id -u)" != 0; test "$$(go env GOTOOLCHAIN)" = local; diff /usr/local/share/devcontainer-images/go-version.txt <(go version); test -x "$$(go env GOROOT)/bin/go"; gcc --version >/dev/null'
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'diff /usr/local/share/devcontainer-images/buf-version.txt <(buf --version); test "$$(buf --version)" = 1.73.0'
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'test ! -w /opt/dev-tools/mise; fixture=$$(mktemp -d); trap "rm -rf \"$$fixture\"" EXIT; cd "$$fixture"; printf "[tools]\ngo = \"0.0.0\"\nbuf = \"0.0.0\"\n" > mise.toml; test "$$(go env GOVERSION)" = go1.27.4; test "$$(buf --version)" = 1.73.0'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'diff /usr/local/share/devcontainer-images/buf-version.txt <(buf --version); test "$$(buf --version)" = 1.76.0'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(GO_IMAGE_REF)" bash -ec 'test ! -w /opt/dev-tools/mise; fixture=$$(mktemp -d); trap "rm -rf \"$$fixture\"" EXIT; cd "$$fixture"; printf "[tools]\ngo = \"0.0.0\"\nbuf = \"0.0.0\"\n" > mise.toml; test "$$(go env GOVERSION)" = go1.27.4; test "$$(buf --version)" = 1.76.0'
 
 lock-go: build ## Refresh both Go/API lock platforms with the pinned mise
 	$(DOCKER) build --target mise-bootstrap --build-arg "BASE_IMAGE=$(IMAGE_REF)" -t "$(IMAGE):go-mise-bootstrap" images/go
