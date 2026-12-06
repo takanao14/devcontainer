@@ -2,7 +2,7 @@
 
 Ubuntu 26.04 development image with Codex CLI, Claude Code, Antigravity CLI, a non-root
 `developer` user, UTF-8 locale, Git, SSH client, GCC/G++, Make, and basic
-command-line tools, including ripgrep, jq, Mike Farah yq v4.54.1, and ShellCheck.
+command-line tools, including ripgrep, jq, Mike Farah yq v4.54.3, and ShellCheck.
 sudo requires password authentication; the user has no
 password configured in the image. The launcher also prevents privilege
 escalation with `no-new-privileges`.
@@ -111,7 +111,7 @@ QEMU, Ansible collections, Kubernetes tools, and other infrastructure tools
 remain future additions. Host credentials and Docker/device access are not
 part of this image.
 
-The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.1
+The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.3
 from `tools/common`'s committed lock. APT still supplies OS packages and npm
 installs Codex and Claude under the local image-update policy. `make check-common-lock`
 checks the application lock; `make lock-common` refreshes its platform metadata.
