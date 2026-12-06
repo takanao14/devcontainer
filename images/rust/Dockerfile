@@ -3,7 +3,6 @@ FROM ${BASE_IMAGE} AS mise-bootstrap
 USER root
 
 FROM mise-bootstrap
-# renovate: datasource=github-releases depName=rust-lang/rustup
 ARG RUSTUP_VERSION=1.29.1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -39,9 +38,11 @@ RUN set -eu; \
     mise install --yes --locked aqua:astral-sh/uv; \
     ln -s "$(mise which uv)" /usr/local/bin/uv; \
     mise install --yes --locked; \
-    rustup default 1.100.1; \
+    rust_version=$(yq -p toml -r '.tools.rust.version' "$MISE_CONFIG_FILE"); \
+    rustup default "$rust_version"; \
     rustup set auto-self-update disable; \
-    ln -s "$(dirname "$(dirname "$(rustup which --toolchain 1.100.1 rustc)")")" /opt/rust-toolchain; \
+    ln -s "$(dirname "$(dirname "$(rustup which --toolchain "$rust_version" rustc)")")" /opt/rust-toolchain; \
+    rustup toolchain link devcontainer /opt/rust-toolchain; \
     for binary in ansible ansible-playbook ansible-galaxy ansible-vault ansible-config ansible-console ansible-doc ansible-inventory ansible-pull ansible-lint; do \
         executable=$(mise which "$binary"); \
         test -x "$executable"; \
@@ -49,7 +50,7 @@ RUN set -eu; \
     done; \
     rm -rf /tmp/mise-cache /tmp/uv-cache
 
-ENV PATH=/opt/rust-toolchain/bin:${PATH} RUSTUP_TOOLCHAIN=1.100.1 RUSTUP_AUTO_INSTALL=0
+ENV PATH=/opt/rust-toolchain/bin:${PATH} RUSTUP_TOOLCHAIN=devcontainer RUSTUP_AUTO_INSTALL=0
 RUN { rustc --version; cargo --version; rustfmt --version; cargo clippy --version; } \
       > /usr/local/share/devcontainer-images/rust-versions.txt
 ENV CARGO_HOME=/home/developer/.cargo

@@ -57,5 +57,20 @@ jq -r '.tools[][] | select(has("uv")) | .uv.path' "$fixture/lock.json" |
             test -f "$tools/$sidecar/$file" ||
                 { printf '%s: missing dependency sidecar %s\n' "$tools" "$sidecar/$file" >&2; exit 1; }
         done
+        expected=$(jq -c --arg path "$sidecar" '
+          .tools[][] | select(.uv.path == $path) |
+          [(.backend | ltrimstr("pipx:")) + "==" + .version] + (.options.with // "[]" | fromjson)
+          | sort' "$fixture/lock.json")
+        yq -p toml -o json '.project.dependencies' "$tools/$sidecar/pyproject.toml" |
+            jq -e --argjson expected "$expected" 'sort == $expected' >/dev/null ||
+            { printf '%s: stale dependencies in %s/pyproject.toml (run make update-locks)\n' "$tools" "$sidecar" >&2; exit 1; }
     done
+if [[ -d "$tools/.mise/locks" ]]; then
+    jq '[.tools[][] | select(has("uv")) | .uv.path]' "$fixture/lock.json" > "$fixture/sidecars.json"
+    while IFS= read -r -d '' sidecar; do
+        relative=${sidecar#"$tools/"}
+        jq -e --arg path "$relative" 'any(. == $path)' "$fixture/sidecars.json" >/dev/null ||
+            { printf '%s: unreferenced dependency sidecar %s (run make update-locks)\n' "$tools" "$relative" >&2; exit 1; }
+    done < <(find "$tools/.mise/locks" -mindepth 2 -maxdepth 2 -type d -print0)
+fi
 printf '%s: declarations, platform artifacts, and dependency sidecars checked\n' "$tools"

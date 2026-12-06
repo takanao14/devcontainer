@@ -29,7 +29,7 @@ uv = { path = ".mise/locks/pipx-ansible-core/2.22.1", digest = "sha256:6949d261b
 version = "26.11.1"
 backend = "pipx:ansible-lint"
 specifiers = ["26.11.1"]
-uv = { path = ".mise/locks/pipx-ansible-lint/26.11.1~3449a159", digest = "sha256:03f4c98585505e3a76088e0462c304381500111bfa60a846eb9526b80522d7c6" }
+uv = { path = ".mise/locks/pipx-ansible-lint/26.11.1~96e66d4a", digest = "sha256:c6cdd67e9aefd9b841d7ed99ae24ba726b4d0efd5193ab26d0a4989d99984b61" }
 
 [tools."pipx:ansible-lint".options]
 with = '["ansible-core==2.22.1"]'

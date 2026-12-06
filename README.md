@@ -205,14 +205,17 @@ The runner needs Bash, Make, Git, jq, Mike Farah yq v4, ShellCheck, Node.js, and
 Docker and registry credentials are not required. Runtime checks run locally.
 See [CI and local verification](docs/ci.md) for coverage and migration cleanup.
 
-`renovate.json` applies the two-day cooldown to update candidates and includes
-the custom mise config paths and mise/rustup bootstrap versions. Bootstrap
-updates also require reviewing the published checksums and version checks.
+`renovate.json` applies the two-day cooldown to update candidates. Prepare
+mise and rustup bootstrap updates locally with the published checksums and
+matching version checks, at least two days after release.
 Dependency updates use the GitHub Renovate App after this repository is added
 to its installation. The previous Forgejo service is retired for this repository
 through the migration procedure.
-Update proposals require Dependency Dashboard approval and are not automatically
-merged. Tool locks for Linux x64 and ARM64 are regenerated and compared locally. Run `make update-locks` to apply generated locks locally for review;
+Renovate proposals require Dependency Dashboard approval and are not automatically
+merged. GitHub Actions regenerates the Linux x64 and ARM64 locks and Python
+dependency sidecars for same-repository Renovate mise pull requests. It commits
+the validated changes to the proposal branch and starts Repository checks for
+the resulting commit. Run `make update-locks` to regenerate locks locally;
 `make check-locks` checks them without modifying the working tree. These targets
 use a disposable non-root container and `docker cp`, without shared daemon paths.
 Applying generated locks also requires rsync on the host.

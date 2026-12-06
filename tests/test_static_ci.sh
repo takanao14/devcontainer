@@ -31,7 +31,7 @@ chmod +x "$fixture/docker"
 make test check-common-lock check-go-lock check-rust-lock check-infra-lock DOCKER="$fixture/docker"
 for kind in go rust infra; do
     commands=$(make -n "build-$kind" IMAGE_REF=devcontainer-images:reviewed-base)
-    if printf '%s\n' "$commands" | grep -q ' build .* -t .*reviewed-base'; then
+    if grep -q ' build .* -t .*reviewed-base' <<< "$commands"; then
         echo 'Derivative rebuilds the selected base' >&2; exit 1
     fi
     printf '%s\n' "$commands" | grep -F 'image inspect "devcontainer-images:reviewed-base"' >/dev/null

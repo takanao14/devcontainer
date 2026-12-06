@@ -13,9 +13,13 @@ set -euo pipefail
       cd "$fixture"
       printf "[tools]\nrust = \"0.0.0\"\n" > mise.toml
       printf "[toolchain]\nchannel = \"0.0.0\"\n" > rust-toolchain.toml
-      test "$(rustc --version | cut -d " " -f 2)" = 1.100.1
-      test "$(cargo --version | cut -d " " -f 2)" = 1.100.1
+      config=/usr/local/share/devcontainer-images/rust-tools/config.toml
+      rust_version=$(yq -p toml -r ".tools.rust.version" "$config")
+      test "$(rustc --version | cut -d " " -f 2)" = "$rust_version"
+      test "$(cargo --version | cut -d " " -f 2)" = "$rust_version"
+      test "$(/opt/cargo/bin/rustc --version | cut -d " " -f 2)" = "$rust_version"
       lint_python=$(dirname "$(readlink -f "$(command -v ansible-lint)")")/python
-      "$lint_python" -c "import ansible.release; assert ansible.release.__version__ == \"2.22.1\""
+      core_version=$(yq -p toml -o yaml -r ".tools.\"pipx:ansible-core\"" "$config")
+      "$lint_python" -c "import ansible.release, sys; assert ansible.release.__version__ == sys.argv[1]" "$core_version"
     '
 printf 'Rust image paths and Ansible dependency constraint passed offline\n'

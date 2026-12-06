@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":dependencyDashboardApproval"],
   "automerge": false,
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
   "timezone": "Asia/Tokyo",
   "minimumReleaseAge": "2 days",
   "internalChecksFilter": "strict",
@@ -19,15 +20,5 @@
   ],
   "mise": {
     "managerFilePatterns": ["/^(tools/common|images/(go|rust|infra)/tools)/config\\.toml$/"]
-  },
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^(Dockerfile|images/rust/Dockerfile)$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\nARG \\w+=(?<currentValue>[^\\s]+)"
-      ],
-      "versioningTemplate": "semver-coerced"
-    }
-  ]
+  }
 }
