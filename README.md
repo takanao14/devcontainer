@@ -32,7 +32,7 @@ container; it does not attach to the Make-managed remote environment or mount
 the launcher's agent state volumes.
 
 The Go/API image adds Go 1.27.4 and Buf 1.76.0 with verified release checksums.
-Pinned mise 2026.10.10 installs them from committed Linux AMD64 / ARM64 locks.
+Pinned mise 2026.12.2 installs them from committed Linux AMD64 / ARM64 locks.
 Runtime commands use image-owned paths rather than project-selected mise shims.
 Toolchain downloads at runtime are disabled (`GOTOOLCHAIN=local`).
 
@@ -55,7 +55,7 @@ bridge networking and the project's pinned plugins.
 Go/API declarations and their origin are in `images/go/tools`. Use `make lock-go`
 after changing versions and review the lock diff before rebuilding.
 
-The Rust/LED image adds Rust 1.99.0, rustfmt, Clippy, protoc, ALSA and X11/Wayland
+The Rust/LED image adds Rust 1.100.1, rustfmt, Clippy, protoc, ALSA and X11/Wayland
 development libraries, Python, ansible-core 2.21.5, and ansible-lint 26.9.0.
 Its toolchain is owned by the image; Cargo's cache remains writable by the user.
 mise declares Rust's profile and components and replays Ansible's committed
@@ -68,7 +68,7 @@ make verify-rust
 make check-rust-lock
 make verify-rust-lock
 make check-rust-project PROJECT=/absolute/path/to/led-service2
-make codex IMAGE_REF=devcontainer-images:rust-1.99.0 PROJECT=/absolute/path/to/led-service2 NETWORK=bridge
+make codex IMAGE_REF=devcontainer-images:rust-1.100.1 PROJECT=/absolute/path/to/led-service2 NETWORK=bridge
 ```
 
 `check-rust-project` requires initialized `led-image-api` submodule sources. It
@@ -111,7 +111,7 @@ QEMU, Ansible collections, Kubernetes tools, and other infrastructure tools
 remain future additions. Host credentials and Docker/device access are not
 part of this image.
 
-The common image supplies checksum-pinned mise 2026.10.10 and installs yq 4.54.3
+The common image supplies checksum-pinned mise 2026.12.2 and installs yq 4.54.3
 from `tools/common`'s committed lock. APT still supplies OS packages and npm
 installs Codex and Claude under the local image-update policy. `make check-common-lock`
 checks the application lock; `make lock-common` refreshes its platform metadata.

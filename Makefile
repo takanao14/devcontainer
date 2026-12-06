@@ -3,7 +3,7 @@ IMAGE ?= devcontainer-images
 TAG ?= ubuntu-26.04
 IMAGE_REF ?= $(IMAGE):$(TAG)
 GO_IMAGE_REF ?= $(IMAGE):go-1.27.4
-RUST_IMAGE_REF ?= $(IMAGE):rust-1.99.0
+RUST_IMAGE_REF ?= $(IMAGE):rust-1.100.1
 INFRA_IMAGE_REF ?= $(IMAGE):infra
 PROJECT ?= $(CURDIR)
 MOUNTS ?=
@@ -130,7 +130,7 @@ test: ## Test launcher validation
 verify: ## Check the image without credentials
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'test "$$(id -u)" != 0; if sudo -n true 2>/dev/null; then exit 1; fi; codex --version; claude --version; agy --mode=default --version; test ! -w "$$(command -v agy)"; diff /usr/local/share/devcontainer-images/versions.txt <(codex --version; claude --version; agy --version; node --version)'
 	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'yq --version; shellcheck --version; test "$$(printf "value: true\n" | yq -o=json "." | jq -r .value)" = true; printf "#!/bin/sh\nexit 0\n" | shellcheck -s sh -'
-	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'mise --version | grep -q "^2026.10.10"; test ! -w /opt/dev-tools/mise; test "$$(yq -p toml -r ".tools.\"aqua:mikefarah/yq\"" /usr/local/share/devcontainer-images/common-tools/config.toml)" = 4.54.3'
+	$(DOCKER) run --rm --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" bash -ec 'mise --version | grep -q "^2026.12.2"; test ! -w /opt/dev-tools/mise; test "$$(yq -p toml -r ".tools.\"aqua:mikefarah/yq\"" /usr/local/share/devcontainer-images/common-tools/config.toml)" = 4.54.3'
 	$(DOCKER) run --rm -i --network none --cap-drop ALL --security-opt no-new-privileges "$(IMAGE_REF)" node - --image-policy < tests/test_npm_release_age.cjs
 
 smoke: ## Check mounts and state persistence with temporary fixtures
