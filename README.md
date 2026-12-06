@@ -211,8 +211,10 @@ updates also require reviewing the published checksums and version checks.
 Dependency updates use the GitHub Renovate App after this repository is added
 to its installation. The previous Forgejo service is retired for this repository
 through the migration procedure.
-Update proposals require Dependency Dashboard approval and are not automatically
-merged. Tool locks for Linux x64 and ARM64 are regenerated and compared locally. Run `make update-locks` to apply generated locks locally for review;
+Renovate proposals require Dependency Dashboard approval and are not automatically
+merged. Pinned mise application updates are prepared locally so the declarations,
+Linux x64 and ARM64 locks, and Python dependency sidecars are reviewed in the
+same PR. Run `make update-locks` to apply generated locks locally for review;
 `make check-locks` checks them without modifying the working tree. These targets
 use a disposable non-root container and `docker cp`, without shared daemon paths.
 Applying generated locks also requires rsync on the host.

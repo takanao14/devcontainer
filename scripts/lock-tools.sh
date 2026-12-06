@@ -17,13 +17,14 @@ for path in "${paths[@]}"; do
     mkdir -p "$fixture/input/$path"
     cp -R "$path/." "$fixture/input/$path/"
 done
-# Bootstrap uv from its reviewed lock, independently of the Rust toolchain.
+# Lock uv independently so its pin can change before the locked install.
 mkdir -p "$fixture/input/uv"
 yq -p toml -o toml '.tools |= with_entries(select(.key == "aqua:astral-sh/uv"))' images/rust/tools/config.toml > "$fixture/input/uv/config.toml"
 yq -p toml -o toml '.tools |= with_entries(select(.key == "aqua:astral-sh/uv"))' images/rust/tools/mise.lock > "$fixture/input/uv/mise.lock"
 container=$("$docker" create --user "$(id -u):$(id -g)" -e HOME=/tmp --network bridge --cap-drop ALL --security-opt no-new-privileges \
     "$image" bash -ec '
       export MISE_CONFIG_FILE=/work/uv/config.toml
+      mise --yes lock --global --platform linux-x64,linux-arm64
       mise install --yes --locked
       export PATH="$(dirname "$(mise which uv)"):$PATH"
       for path in tools/common images/go/tools images/rust/tools images/infra/tools; do

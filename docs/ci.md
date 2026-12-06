@@ -69,7 +69,8 @@ Packer の構文のみを確認し、provider・プラグインの設定検証�
 
 依存更新は他の GitHub リポジトリと同じ Renovate App の対象とする。対象追加と動作確認は移行計画に従う。
 更新候補には2日の待機期間を適用し、公開日時不明の候補は採用しない。
-Dependency Dashboard の承認後に PR を作成し、自動マージは無効。
+Renovate の提案は Dependency Dashboard の承認後に PR を作成し、自動マージは無効。
+mise の固定版は手動で更新し、版の宣言・両 Linux プラットフォームのロック・依存 sidecar を同じ PR に含める。
 生成物 `images/rust/tools/.mise/locks/**` は検出対象外とする。
 
 ブートストラップの更新では配布チェックサムと検証の固定値を揃える。
