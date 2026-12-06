@@ -31,7 +31,7 @@ An IDE connection to the container is optional. This repository's
 container; it does not attach to the Make-managed remote environment or mount
 the launcher's agent state volumes.
 
-The Go/API image adds Go 1.27.2 and Buf 1.73.0 with verified release checksums.
+The Go/API image adds Go 1.27.2 and Buf 1.76.0 with verified release checksums.
 Pinned mise 2026.10.10 installs them from committed Linux AMD64 / ARM64 locks.
 Runtime commands use image-owned paths rather than project-selected mise shims.
 Toolchain downloads at runtime are disabled (`GOTOOLCHAIN=local`).
