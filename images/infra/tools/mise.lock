@@ -71,17 +71,17 @@ url = "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.6/terra
 url_api = "https://api.github.com/repos/gruntwork-io/terragrunt/releases/assets/579002043"
 
 [[tools."aqua:hashicorp/packer"]]
-version = "1.16.1"
+version = "1.16.3"
 backend = "aqua:hashicorp/packer"
-specifiers = ["1.16.1"]
+specifiers = ["1.16.3"]
 
 [tools."aqua:hashicorp/packer"."platforms.linux-arm64"]
-checksum = "sha256:4784ac0b9228a61f3ecb3861dbf0bf9ebeab6ddb0f5a10466126b8daa5db0de5"
-url = "https://releases.hashicorp.com/packer/1.16.1/packer_1.16.1_linux_arm64.zip"
+checksum = "sha256:47f27ba2f2b313fc259e549d6bf9512b8f2a10fda9fdf4abd6aff8f267e7a032"
+url = "https://releases.hashicorp.com/packer/1.16.3/packer_1.16.3_linux_arm64.zip"
 
 [tools."aqua:hashicorp/packer"."platforms.linux-x64"]
-checksum = "sha256:af38a9e93e4ed1b9ca68206ae969c64c300c82a3dde46a780dfa629f0867f651"
-url = "https://releases.hashicorp.com/packer/1.16.1/packer_1.16.1_linux_amd64.zip"
+checksum = "sha256:9d625866a239583652e6ea210234abfd6416a27459cd482e5a03a845b9726d6c"
+url = "https://releases.hashicorp.com/packer/1.16.3/packer_1.16.3_linux_amd64.zip"
 
 [[tools."aqua:hashicorp/terraform"]]
 version = "1.16.5"
