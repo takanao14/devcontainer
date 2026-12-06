@@ -18,11 +18,15 @@ for path in "${paths[@]}"; do
     cp -R "$path/." "$fixture/input/$path/"
 done
 # mise preserves lock entries for the same version with different options.
-# Drop the stale ansible-lint entry in the fixture so only the new graph is kept.
+# Drop stale ansible-lint entries in the fixture so only the declared graph is kept.
 rust_tools="$fixture/input/images/rust/tools"
 lint_with=$(yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"].with' "$rust_tools/config.toml")
-if ! yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"]' "$rust_tools/mise.lock" |
-    jq -e --argjson with "$lint_with" '(. // []) | any((.options.with // "null" | fromjson) == $with)' >/dev/null; then
+while IFS= read -r index; do
+    INDEX=$index yq -p toml -o toml -i 'del(.tools["pipx:ansible-lint"][env(INDEX)])' "$rust_tools/mise.lock"
+done < <(yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"] // []' "$rust_tools/mise.lock" |
+    jq -r --argjson with "$lint_with" '
+      to_entries | map(select((.value.options.with // "null" | fromjson) != $with) | .key) | reverse | .[]')
+if [[ "$(yq -p toml -o json '.tools["pipx:ansible-lint"] // [] | length' "$rust_tools/mise.lock")" == 0 ]]; then
     yq -p toml -o toml -i 'del(.tools["pipx:ansible-lint"])' "$rust_tools/mise.lock"
 fi
 # Lock uv independently so its pin can change before the locked install.
@@ -46,6 +50,19 @@ status=$("$docker" inspect --format '{{.State.ExitCode}}' "$container")
 [[ "$status" == 0 ]] || exit "$status"
 mkdir -p "$fixture/output"
 "$docker" cp "$container:/work/." "$fixture/output/"
+# The output starts from the input copy; remove sidecars that no lock entry references.
+for path in "${paths[@]}"; do
+    locks="$fixture/output/$path/.mise/locks"
+    [[ -d "$locks" ]] || continue
+    referenced=$(yq -p toml -o json '[.tools[][] | select(has("uv")) | .uv.path]' "$fixture/output/$path/mise.lock")
+    while IFS= read -r -d '' sidecar; do
+        relative=${sidecar#"$fixture/output/$path/"}
+        if ! jq -e --arg path "$relative" 'any(. == $path)' <<< "$referenced" >/dev/null; then
+            rm -rf "$sidecar"
+        fi
+    done < <(find "$locks" -mindepth 2 -maxdepth 2 -type d -print0)
+    find "$locks" -depth -type d -empty -delete
+done
 for path in "${paths[@]}"; do
     bash tests/check_tool_lock.sh "$fixture/output/$path"
 done

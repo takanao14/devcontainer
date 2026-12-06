@@ -58,4 +58,12 @@ jq -r '.tools[][] | select(has("uv")) | .uv.path' "$fixture/lock.json" |
                 { printf '%s: missing dependency sidecar %s\n' "$tools" "$sidecar/$file" >&2; exit 1; }
         done
     done
+if [[ -d "$tools/.mise/locks" ]]; then
+    jq '[.tools[][] | select(has("uv")) | .uv.path]' "$fixture/lock.json" > "$fixture/sidecars.json"
+    while IFS= read -r -d '' sidecar; do
+        relative=${sidecar#"$tools/"}
+        jq -e --arg path "$relative" 'any(. == $path)' "$fixture/sidecars.json" >/dev/null ||
+            { printf '%s: unreferenced dependency sidecar %s (run make update-locks)\n' "$tools" "$relative" >&2; exit 1; }
+    done < <(find "$tools/.mise/locks" -mindepth 2 -maxdepth 2 -type d -print0)
+fi
 printf '%s: declarations, platform artifacts, and dependency sidecars checked\n' "$tools"
