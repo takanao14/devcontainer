@@ -18,7 +18,6 @@
     "images/rust/tools/.mise/locks/**"
   ],
   "mise": {
-    "managerFilePatterns": ["/^(tools/common|images/(go|rust|infra)/tools)/config\\.toml$/"],
-    "updatePinnedDependencies": false
+    "managerFilePatterns": ["/^(tools/common|images/(go|rust|infra)/tools)/config\\.toml$/"]
   }
 }

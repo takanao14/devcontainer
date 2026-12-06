@@ -70,14 +70,15 @@ Packer の構文のみを確認し、provider・プラグインの設定検証�
 依存更新は他の GitHub リポジトリと同じ Renovate App の対象とする。対象追加と動作確認は移行計画に従う。
 更新候補には2日の待機期間を適用し、公開日時不明の候補は採用しない。
 Renovate の提案は Dependency Dashboard の承認後に PR を作成し、自動マージは無効。
-mise の固定版は手動で更新し、版の宣言・両 Linux プラットフォームのロック・依存 sidecar を同じ PR に含める。
+同一リポジトリの Renovate PR で mise の宣言が変更されると、CI は両 Linux プラットフォームの
+ロックと Python の依存 sidecar を生成する。Ansible Core の更新では ansible-lint の依存する版も揃える。
+静的検証に成功し、PR の先端が生成時と同じ場合に、生成物を PR ブランチにコミットして
+そのコミットの Repository checks を起動する。生成ジョブにリポジトリへの書き込み権限は付与しない。
 生成物 `images/rust/tools/.mise/locks/**` は検出対象外とする。
 
 mise と rustup のブートストラップは公開から2日後に手動で更新し、配布チェックサムと検証の固定値を揃える。
-用途別宣言の更新では `make update-locks` を利用端末で実行し、ロック・依存 sidecar の
-差分をレビューする。`make check-locks` は専用コンテナで4用途の両 Linux プラットフォームの
-ロックを再生成し、差分を検査する。これらはイメージを生成するローカル専用操作で、
-CI の `check` とは異なる。反映にはホストの rsync が必要。
+ローカルでは `make update-locks` で生成し、`make check-locks` で再生成による差分の有無を検査する。
+ロック生成には Docker とホストの rsync が必要。Repository checks の `make check` は Docker を使わない。
 マージ前には対象イメージのローカルビルド・検証結果を PR に記録する。
 
 旧 Forgejo Renovate のトークン・IPv4 設定は、他の対象リポジトリのために保持する。

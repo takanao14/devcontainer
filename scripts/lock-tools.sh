@@ -17,6 +17,14 @@ for path in "${paths[@]}"; do
     mkdir -p "$fixture/input/$path"
     cp -R "$path/." "$fixture/input/$path/"
 done
+# mise preserves lock entries for the same version with different options.
+# Drop the stale ansible-lint entry in the fixture so only the new graph is kept.
+rust_tools="$fixture/input/images/rust/tools"
+lint_with=$(yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"].with' "$rust_tools/config.toml")
+if ! yq -p toml -o json -I 0 '.tools["pipx:ansible-lint"]' "$rust_tools/mise.lock" |
+    jq -e --argjson with "$lint_with" '(. // []) | any((.options.with // "null" | fromjson) == $with)' >/dev/null; then
+    yq -p toml -o toml -i 'del(.tools["pipx:ansible-lint"])' "$rust_tools/mise.lock"
+fi
 # Lock uv independently so its pin can change before the locked install.
 mkdir -p "$fixture/input/uv"
 yq -p toml -o toml '.tools |= with_entries(select(.key == "aqua:astral-sh/uv"))' images/rust/tools/config.toml > "$fixture/input/uv/config.toml"
